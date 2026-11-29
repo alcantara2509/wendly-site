@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1a17">
 <title>Wendly: lista de tarefas com um explorador</title>
-<meta name="description" content="Sua lista de tarefas agora tem um explorador. Cada tarefa feita enche a mochila, ele parte em expedição e volta com moedas, baús e lembranças.">
+<meta name="description" content="Sua lista de tarefas com recompensa. Cada tarefa feita enche a mochila, o explorador parte em expedição e volta com moedas, baús e lembranças raras.">
 <meta property="og:title" content="Wendly: lista de tarefas com um explorador">
 <meta property="og:description" content="Sua lista de tarefas agora tem um explorador. O que ele traz hoje?">
 <meta property="og:image" content="https://wendly.floaterlabs.com/destaque.png">
@@ -14,45 +15,67 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f7f4;--fg:#1b2422;--muted:#5b6b67;--accent:#2f6f5e;--panel:#e9eeea;--btn:#1b2422;--btnfg:#f6f7f4}
-@media (prefers-color-scheme:dark){:root{--bg:#141c1b;--fg:#e9efec;--muted:#9fb0ab;--accent:#8fd4b4;--panel:#1b2624;--btn:#e9efec;--btnfg:#141c1b}}
+:root{--bg:#0d1a17;--bg2:#13261f;--fg:#f1f6f3;--muted:#a9bcb5;--green:#5fe08a;--green-dark:#3fbf6c;--gold:#f7c948;--cyan:#7fe3f0;--panel:#182d27}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.6}
-main{max-width:640px;margin:0 auto;padding:56px 16px 72px}
-.hero{width:100%;height:auto;border-radius:20px;display:block;margin:0 0 32px}
-h1{font-size:40px;font-weight:900;margin:0 0 8px;line-height:1.15}
-h2{font-size:22px;font-weight:900;margin:40px 0 12px}
-p{margin:0 0 16px}
-.lead{font-size:21px;color:var(--muted)}
-ol{margin:0 0 16px;padding-left:24px}
-li{margin:0 0 6px}
-a{color:var(--accent);font-weight:700}
-.play{display:inline-block;margin:8px 0 6px;padding:14px 26px;border-radius:14px;background:var(--btn);color:var(--btnfg);text-decoration:none;font-weight:900;font-size:19px}
-.note{font-size:15px;color:var(--muted);margin:0 0 8px}
-.iphone{margin-top:32px;padding:18px 20px;border-radius:16px;background:var(--panel)}
+html{background:var(--bg)}
+body{margin:0;color:var(--fg);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5;background:radial-gradient(1px 1px at 12% 8%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 78% 4%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 18%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 30% 22%,#fff5 50%,transparent 51%),radial-gradient(1.5px 1.5px at 6% 30%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 60% 12%,#fff5 50%,transparent 51%),radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%);background-repeat:no-repeat;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;margin:0 0 22px}
+.brand img{width:40px;height:40px;border-radius:11px}
+h1{font-size:38px;font-weight:900;line-height:1.08;margin:0 0 12px;letter-spacing:-.5px}
+h1 em,h2 em{font-style:normal;color:var(--green)}
+.lead{font-size:18px;color:var(--muted);margin:0 0 22px}
+.lead b{color:var(--gold)}
+.play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 20px;border-radius:16px;background:var(--green);color:#0b1f14;text-decoration:none;font-weight:900;font-size:21px;box-shadow:0 5px 0 var(--green-dark),0 0 32px #5fe08a55;animation:glow 2.2s ease-in-out infinite}
+.play:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-dark)}
+.play svg{width:22px;height:22px;flex:none}
+@keyframes glow{50%{box-shadow:0 5px 0 var(--green-dark),0 0 48px #5fe08a99}}
+.perks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 0;padding:0;list-style:none}
+.perks li{font-size:14px;font-weight:700;color:var(--muted);background:var(--panel);border-radius:999px;padding:5px 12px}
+.iphone{display:none;padding:16px 18px;border-radius:16px;background:var(--panel)}
 .iphone p{margin:0;font-size:16px}
-nav{margin-top:48px;display:flex;gap:20px;flex-wrap:wrap;font-size:16px}
+.iphone a{color:var(--cyan);font-weight:700}
+.ios .play{display:none}
+.ios .iphone{display:block}
+.phone{width:min(74vw,300px);margin:36px auto 0;border-radius:34px;padding:9px;background:#05100d;box-shadow:0 0 0 2px #2a4a40,0 20px 60px #000a,0 0 80px #5fe08a22}
+.phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:26px;background:#05100d;object-fit:cover}
+h2{font-size:28px;font-weight:900;line-height:1.15;margin:52px 0 16px;text-align:center}
+.screens{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none}
+.screens::-webkit-scrollbar{display:none}
+.screens img{flex:none;width:62vw;max-width:240px;height:auto;aspect-ratio:9/16;border-radius:18px;scroll-snap-align:center;background:var(--panel)}
+.end{text-align:center;margin:48px 0 0}
+.end .play{margin-top:4px}
+nav{margin-top:56px;display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:15px}
+nav a{color:var(--muted)}
+@media (min-width:600px){h1{font-size:46px}main{padding-top:40px}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
 </style>
 </head>
 <body>
 <main>
-<img class="hero" src="destaque.png" alt="O explorador do Wendly acampado numa ilha flutuante, à noite, com um baú numa ilha ao lado" width="1024" height="500">
-<h1>Sua lista de tarefas agora tem um explorador</h1>
-<p class="lead">Cada tarefa feita enche a mochila dele. Você toca em Partir, ele sai em expedição pelo mapa e volta horas depois com moedas, baús e, às vezes, uma lembrança rara.</p>
-<a class="play" href="https://play.google.com/store/apps/details?id=com.floaterlabs.wendly">Baixar na Google Play</a>
-<p class="note">Por enquanto, só para Android. Sem cadastro, sem anúncios e sem compras.</p>
+<div class="brand"><img src="icone.png" alt="">Wendly</div>
+<h1>Sua lista de tarefas com <em>recompensa</em>.</h1>
+<p class="lead">Cada tarefa feita enche a mochila do explorador. Ele parte em expedição e volta com <b>moedas</b>, <b>baús</b> e lembranças raras.</p>
+<a class="play" href="https://play.google.com/store/apps/details?id=com.floaterlabs.wendly"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>Ver na Play Store</a>
+<div class="iphone"><p><strong>Tem iPhone?</strong> O Wendly ainda não está na App Store. <a href="https://www.instagram.com/floater.labs/">Siga no Instagram</a> e avisamos quando chegar.</p></div>
+<ul class="perks"><li>Grátis</li><li>Sem anúncios</li><li>Sem cadastro</li></ul>
 
-<h2>Como funciona</h2>
-<ol>
-<li>Anote o que precisa fazer hoje.</li>
-<li>Cada tarefa concluída vai para a mochila do explorador.</li>
-<li>Toque em Partir: ele sai em expedição pelo mapa de ilhas.</li>
-<li>Horas depois, ele volta com o que encontrou.</li>
-</ol>
-<p>Enquanto você vive o seu dia, o mundo do Wendly anda sozinho. Abrir o app é ver o que chegou.</p>
+<div class="phone"><video src="midia/reel.mp4" poster="midia/reel.jpg" autoplay muted loop playsinline preload="metadata" aria-label="O app em uso: tarefas riscadas, o explorador parte e volta com moedas e uma lembrança lendária"></video></div>
 
-<div class="iphone">
-<p><strong>Tem iPhone?</strong> O Wendly ainda não está na App Store. <a href="https://www.instagram.com/floater.labs/">Entre na lista de espera no Instagram</a> e avisamos quando chegar.</p>
+<h2>Veja por <em>dentro</em></h2>
+<div class="screens">
+<img src="midia/tela-2.jpg" alt="Cada tarefa feita enche a mochila" loading="lazy" width="540" height="960">
+<img src="midia/tela-3.jpg" alt="Ele parte em aventura e você segue o dia" loading="lazy" width="540" height="960">
+<img src="midia/tela-4.jpg" alt="Aventura concluída: veja o que ele achou" loading="lazy" width="540" height="960">
+<img src="midia/tela-5.jpg" alt="Lembranças raras para colecionar" loading="lazy" width="540" height="960">
+<img src="midia/tela-7.jpg" alt="Suba de liga e chegue ao topo" loading="lazy" width="540" height="960">
+<img src="midia/tela-1.jpg" alt="Seu dia num lugar só, com Google Agenda, Google Tarefas, Outlook e Todoist" loading="lazy" width="540" height="960">
+<img src="midia/tela-6.jpg" alt="Listas para tudo o que você quiser" loading="lazy" width="540" height="960">
+</div>
+
+<div class="end">
+<h2>O explorador está <em>esperando</em>.</h2>
+<a class="play" href="https://play.google.com/store/apps/details?id=com.floaterlabs.wendly"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>Ver na Play Store</a>
 </div>
 
 <nav>
@@ -62,9 +85,10 @@ nav{margin-top:48px;display:flex;gap:20px;flex-wrap:wrap;font-size:16px}
 </nav>
 </main>
 <script>
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add('ios');
 const query=new URLSearchParams(location.search);
 const utm=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].filter(k=>query.get(k)).map(k=>k+'='+encodeURIComponent(query.get(k))).join('&');
-if(utm){const play=document.querySelector('a.play');play.href+='&referrer='+encodeURIComponent(utm)}
+if(utm)document.querySelectorAll('a.play').forEach(play=>{play.href+='&referrer='+encodeURIComponent(utm)});
 </script>
 </body>
 </html>
