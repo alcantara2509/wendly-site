@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lista compartilhada no Wendly</title>
+<title>Checklist compartilhada no Wendly</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Abra para ver a lista e entrar nela pelo Wendly.">
-<meta property="og:title" content="Lista compartilhada no Wendly">
-<meta property="og:description" content="Abra para ver a lista e entrar nela.">
+<meta name="description" content="Abra para ver a checklist e entrar nela pelo Wendly.">
+<meta property="og:title" content="Checklist compartilhada no Wendly">
+<meta property="og:description" content="Abra para ver a checklist e entrar nela.">
 <meta property="og:image" content="https://wendly.floaterlabs.com/destaque.png">
 <link rel="icon" href="../icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +26,8 @@ h1{font-size:36px;font-weight:900;margin:0 0 6px;line-height:1.15;overflow-wrap:
 ul{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--line)}
 li{padding:12px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 li::before{content:"";display:inline-block;width:14px;height:14px;margin-right:12px;border:2px solid var(--muted);border-radius:50%;vertical-align:-1px}
+li.done{color:var(--muted);text-decoration:line-through}
+li.done::before{background:var(--accent);border-color:var(--accent)}
 .more{font-size:16px;color:var(--muted);margin:-12px 0 24px}
 .actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:0 0 8px}
 .btn{display:inline-block;padding:14px 26px;border-radius:14px;background:var(--btn);color:var(--btnfg);text-decoration:none;font-weight:900;font-size:19px}
@@ -40,7 +42,7 @@ a{color:var(--accent);font-weight:700}
 <body>
 <main>
 <a class="brand" href="../"><img src="../icone.png" alt="" width="36" height="36">Wendly</a>
-<h1 id="title">Lista compartilhada</h1>
+<h1 id="title">Checklist compartilhada</h1>
 <p class="lead" id="lead">Abrindo o convite…</p>
 <ul id="tasks" hidden></ul>
 <p class="more" id="more" hidden></p>
@@ -48,7 +50,7 @@ a{color:var(--accent);font-weight:700}
 <a class="btn" id="open" hidden>Abrir no Wendly</a>
 <a class="btn alt" id="play" href="https://play.google.com/store/apps/details?id=com.floaterlabs.wendly">Baixar na Google Play</a>
 </div>
-<p class="note" id="note" hidden>Entra com a conta do Google e edita a mesma lista.</p>
+<p class="note" id="note" hidden>Entra com a conta do Google e marca os mesmos itens.</p>
 <div class="iphone" id="iphone" hidden>
 <p><strong>Tem iPhone?</strong> O Wendly ainda não está na App Store. <a href="https://www.instagram.com/floater.labs/">Entre na lista de espera no Instagram</a> e avisamos quando chegar.</p>
 </div>
@@ -63,26 +65,42 @@ var ua=navigator.userAgent||'';
 var android=/Android/i.test(ua);
 var iphone=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 var code=(new URLSearchParams(location.search).get('c')||'').trim().toUpperCase();
-function fail(text){$('title').textContent='Lista compartilhada';$('lead').textContent=text}
+function fail(text){$('title').textContent='Checklist compartilhada';$('lead').textContent=text}
 function plural(n,one,many){return n+' '+(n===1?one:many)}
 if(!/^[A-HJKMNP-Z2-9]{10}$/.test(code)){fail('Este convite não vale mais.');return}
-var play=PLAY+'&referrer='+encodeURIComponent('utm_source=convite&utm_medium=lista&convite='+code);
+function links(medium){
+var play=PLAY+'&referrer='+encodeURIComponent('utm_source=convite&utm_medium='+medium+'&convite='+code);
 $('play').href=play;
 if(android){var open=$('open');open.href='intent://l/?c='+code+'#Intent;scheme=wendly;package=com.floaterlabs.wendly;S.browser_fallback_url='+encodeURIComponent(play)+';end';open.hidden=false}
-fetch(SUPABASE_URL+'/rest/v1/rpc/shared_invite',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({invite:code})})
+}
+function item(text,done){var li=document.createElement('li');li.textContent=text;if(done)li.className='done';$('tasks').appendChild(li)}
+function oldList(list){
+links('lista');
+$('note').textContent='Entra com a conta do Google e edita a mesma lista.';
+var open=typeof list.open==='number'?list.open:0;
+var by=typeof list.by==='string'&&list.by.trim()?list.by.trim():'';
+$('lead').textContent=(by?by+' te chamou para esta lista no Wendly. ':'Lista compartilhada no Wendly. ')+plural(open,'tarefa aberta.','tarefas abertas.');
+var tasks=Array.isArray(list.tasks)?list.tasks.filter(function(t){return typeof t==='string'&&t.trim()}):[];
+tasks.forEach(function(t){item(t,false)});
+$('tasks').hidden=tasks.length===0;
+if(open>tasks.length){$('more').textContent='e mais '+plural(open-tasks.length,'tarefa','tarefas')+'.';$('more').hidden=false}
+}
+function checklist(list){
+links('checklist');
+var by=typeof list.by==='string'&&list.by.trim()?list.by.trim():'';
+var items=Array.isArray(list.items)?list.items.filter(function(i){return i&&typeof i.text==='string'&&i.text.trim()}):[];
+var done=items.filter(function(i){return i.done===true}).length;
+$('lead').textContent=(by?by+' te chamou para esta checklist no Wendly. ':'Checklist compartilhada no Wendly. ')+(items.length?done+' de '+plural(items.length,'item feito.','itens feitos.'):'');
+items.forEach(function(i){item(i.text,i.done===true)});
+$('tasks').hidden=items.length===0;
+}
+fetch(SUPABASE_URL+'/rest/v1/rpc/shared_preview',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({invite:code})})
 .then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()})
 .then(function(list){
 if(!list||typeof list.name!=='string'){fail('Este convite não vale mais.');return}
 document.title=list.name+' · Wendly';
 $('title').textContent=list.name;
-var open=typeof list.open==='number'?list.open:0;
-var by=typeof list.by==='string'&&list.by.trim()?list.by.trim():'';
-$('lead').textContent=(by?by+' te chamou para esta lista no Wendly. ':'Lista compartilhada no Wendly. ')+plural(open,'tarefa aberta.','tarefas abertas.');
-var tasks=Array.isArray(list.tasks)?list.tasks.filter(function(t){return typeof t==='string'&&t.trim()}):[];
-var ul=$('tasks');
-tasks.forEach(function(t){var li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
-ul.hidden=tasks.length===0;
-if(open>tasks.length){$('more').textContent='e mais '+plural(open-tasks.length,'tarefa','tarefas')+'.';$('more').hidden=false}
+if(list.kind==='list')oldList(list);else checklist(list);
 if(iphone){$('iphone').hidden=false;return}
 $('actions').hidden=false;
 $('note').hidden=false;
