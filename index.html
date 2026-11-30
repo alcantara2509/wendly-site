@@ -85,10 +85,45 @@ nav a{color:var(--muted)}
 </nav>
 </main>
 <script>
-if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add('ios');
+const ua=navigator.userAgent;
+const device=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'other';
+if(device==='ios')document.documentElement.classList.add('ios');
 const query=new URLSearchParams(location.search);
 const utm=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].filter(k=>query.get(k)).map(k=>k+'='+encodeURIComponent(query.get(k))).join('&');
 if(utm)document.querySelectorAll('a.play').forEach(play=>{play.href+='&referrer='+encodeURIComponent(utm)});
+
+const started=Date.now();
+const counter='https://zniyjkxdvjsujpyndqbl.supabase.co/rest/v1/rpc/site_event?apikey=sb_publishable_j-ryTNsw4I-9BWyi1dQbhA_da6CmYlx';
+let ref='';
+try{ref=document.referrer?new URL(document.referrer).host:''}catch(e){}
+const visit={
+  visit:window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2),
+  page:location.pathname,
+  device,
+  app:/Instagram/.test(ua)?'instagram':/FBAN|FBAV|FB_IAB/.test(ua)?'facebook':'',
+  utm_source:query.get('utm_source')||'',
+  utm_medium:query.get('utm_medium')||'',
+  utm_campaign:query.get('utm_campaign')||'',
+  utm_content:query.get('utm_content')||'',
+  ref
+};
+function count(name,extra){
+  const body=JSON.stringify(Object.assign({name},visit,extra));
+  try{if(navigator.sendBeacon&&navigator.sendBeacon(counter,body))return}catch(e){}
+  fetch(counter,{method:'POST',body,keepalive:true,mode:'no-cors'}).catch(()=>{});
+}
+function countOnSight(selector,name,threshold){
+  const el=document.querySelector(selector);
+  if(!el||!('IntersectionObserver' in window))return;
+  const sight=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){count(name);sight.disconnect()}},{threshold});
+  sight.observe(el);
+}
+count('view');
+countOnSight('.phone','video',0.6);
+countOnSight('.end','end',0.5);
+document.querySelectorAll('a.play').forEach(play=>play.addEventListener('click',()=>count('play',{detail:play.closest('.end')?'fim':'topo'})));
+document.querySelectorAll('.iphone a').forEach(link=>link.addEventListener('click',()=>count('insta')));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')count('hide',{secs:Math.round((Date.now()-started)/1000)})});
 </script>
 </body>
 </html>
